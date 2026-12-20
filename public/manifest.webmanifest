@@ -2,8 +2,8 @@
   "name": "CARZARO | The Automotive Community",
   "short_name": "CARZARO",
   "description": "The automotive community for cars, motorcycles and mopeds.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/carzaro-platform/",
+  "scope": "/carzaro-platform/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#080b10",
@@ -14,7 +14,7 @@
   ],
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/carzaro-platform/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

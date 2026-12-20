@@ -39,7 +39,7 @@ export default function ProfileEditor({postsCount=0,spotsCount=0}:{postsCount?:n
    const user=data.user;setUserId(user.id);
    const {data:row,error:profileError}=await supabase.from("profiles").select("display_name,bio,avatar_url,background_url").eq("id",user.id).maybeSingle();
    if(!active)return;
-   if(profileError){setMessage("Profiel laden mislukt. Voer eerst de CARZARO profielupdate uit in Supabase.");setLoading(false);return;}
+   if(profileError){setMessage("Profiel laden mislukt: "+profileError.message+" (code: "+(profileError.code||"onbekend")+")");setLoading(false);return;}
    const next:ProfileData={display_name:row?.display_name||user.user_metadata?.display_name||"",bio:row?.bio||"",avatar_url:row?.avatar_url||"",background_url:row?.background_url||""};
    setProfile(next);window.dispatchEvent(new CustomEvent("carzaro-profile-updated",{detail:next}));setLoading(false);
   });

@@ -1,28 +1,54 @@
-const CACHE_NAME = "carzaro-shell-v1";
-const APP_SHELL = ["/", "/icon.svg", "/manifest.webmanifest"];
+const BASE_PATH = "/carzaro-platform";
+const CACHE_NAME = "carzaro-shell-v2";
+const APP_SHELL = [BASE_PATH + "/", BASE_PATH + "/icon.svg", BASE_PATH + "/manifest.webmanifest"];
+
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put("/", copy));
-      return response;
-    }).catch(() => caches.match("/")));
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => {
+        return (await caches.match(request)) || (await caches.match(BASE_PATH + "/"));
+      })
+    );
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.svg" || url.pathname === "/manifest.webmanifest") {
-    event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-      return response;
-    })));
+
+  if (
+    url.pathname.startsWith(BASE_PATH + "/_next/static/") ||
+    url.pathname === BASE_PATH + "/icon.svg" ||
+    url.pathname === BASE_PATH + "/manifest.webmanifest"
+  ) {
+    event.respondWith(
+      caches.match(request).then(cached => cached || fetch(request).then(response => {
+        if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+        return response;
+      }))
+    );
   }
 });

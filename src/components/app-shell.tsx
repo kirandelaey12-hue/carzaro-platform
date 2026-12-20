@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="text-xl font-black italic lg:hidden">CAR<span className="text-[#1687ff]">Z</span>ARO</Link>
           <p className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 lg:block">The automotive community</p>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-xs text-zinc-500 sm:block">Welcome to CARZARO</span>
+            <Link href="/account" className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-zinc-300 transition hover:border-blue-500/40 hover:text-white">Account</Link>
             <div className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-400/30 bg-blue-500/10 text-sm font-bold text-blue-300">C</div>
           </div>
         </header>

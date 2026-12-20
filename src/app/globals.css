@@ -1,9 +1,110 @@
 @import "tailwindcss";
-:root{color-scheme:dark;--background:#08090c;--foreground:#f5f7fb;--muted:#9299a8;--accent:#1687ff}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--background);scroll-behavior:smooth}
-body{min-height:100vh;margin:0;background:var(--background);color:var(--foreground);font-family:Arial,Helvetica,sans-serif}
-button,a,input,textarea,select{ -webkit-tap-highlight-color:transparent}
-button{cursor:pointer}
-::selection{background:#1687ff;color:white}
-input::placeholder,textarea::placeholder{color:#626a79}
+
+:root {
+  color-scheme: dark;
+  --background: #07090d;
+  --foreground: #f5f7fb;
+  --muted: #9299a8;
+  --accent: #1687ff;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--background); scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #07090d;
+  color: var(--foreground);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+::selection { background: #1687ff; color: white; }
+input::placeholder, textarea::placeholder { color: #626a79; }
+
+.carzaro-app {
+  background:
+    radial-gradient(ellipse at 74% -12%, rgba(22,135,255,.105), transparent 34rem),
+    radial-gradient(ellipse at 5% 55%, rgba(22,75,145,.055), transparent 30rem),
+    #07090d;
+}
+.carzaro-z { color: #1687ff; text-shadow: 0 0 22px rgba(22,135,255,.35); }
+.carzaro-sidebar {
+  background: linear-gradient(180deg, rgba(12,15,21,.98), rgba(8,10,15,.98));
+  border-right: 1px solid rgba(255,255,255,.075);
+}
+.carzaro-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #858d9c;
+  font-size: 12px;
+  font-weight: 650;
+  transition: .2s ease;
+}
+.carzaro-nav-item:hover { color: white; background: rgba(255,255,255,.045); }
+.carzaro-nav-item.is-active {
+  color: white;
+  border-color: rgba(22,135,255,.18);
+  background: linear-gradient(90deg, rgba(22,135,255,.16), rgba(22,135,255,.035));
+  box-shadow: inset 2px 0 #1687ff, 0 8px 25px rgba(0,0,0,.12);
+}
+.carzaro-nav-icon { width: 21px; text-align: center; color: #5e9fe8; font-size: 19px; }
+.carzaro-topbar {
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: rgba(7,9,13,.78);
+  backdrop-filter: blur(22px);
+}
+.carzaro-account-link {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  padding: 9px 13px;
+  color: #d7dce5;
+  background: rgba(255,255,255,.035);
+  font-size: 11px;
+  font-weight: 750;
+  transition: .2s ease;
+}
+.carzaro-account-link:hover { border-color: rgba(22,135,255,.5); background: rgba(22,135,255,.09); }
+.carzaro-mobile-nav {
+  border-top: 1px solid rgba(255,255,255,.09);
+  background: rgba(9,12,17,.94);
+  backdrop-filter: blur(22px);
+}
+.carzaro-mobile-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 1px 2px;
+  color: #717a89;
+  font-size: 9px;
+  font-weight: 650;
+  transition: color .18s ease;
+}
+.carzaro-mobile-item.is-active { color: #68b0ff; }
+.carzaro-mobile-item.is-active span:first-child { filter: drop-shadow(0 0 8px rgba(22,135,255,.55)); }
+.carzaro-main > div > header h1 { letter-spacing: -.055em; }
+.carzaro-main article, .carzaro-main section {
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.carzaro-main article:hover { border-color: rgba(22,135,255,.2); }
+.carzaro-main input:focus, .carzaro-main textarea:focus, .carzaro-main select:focus {
+  outline: none;
+  border-color: rgba(22,135,255,.65);
+  box-shadow: 0 0 0 3px rgba(22,135,255,.09);
+}
+.carzaro-main button:not(:disabled) { transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
+.carzaro-main button:not(:disabled):active { transform: scale(.985); }
+.carzaro-main img { -webkit-user-drag: none; }
+@media (max-width: 640px) {
+  .carzaro-main { padding-top: 26px; }
+}

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/", label: "Discover", symbol: "⌕" },
@@ -8,41 +11,67 @@ const items = [
   { href: "/profile", label: "Profile", symbol: "◉" },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function Brand() {
   return (
-    <div className="min-h-screen bg-[#08090c] text-white lg:flex">
-      <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#0b0d12] px-6 py-7 lg:flex lg:flex-col">
-        <Link href="/" className="text-2xl font-black italic tracking-tight">CAR<span className="text-[#1687ff]">Z</span>ARO</Link>
-        <p className="mt-2 text-[9px] font-semibold tracking-[0.23em] text-zinc-600">THE AUTOMOTIVE COMMUNITY</p>
-        <nav className="mt-14 space-y-2">
-          {items.map((item) => (
-            <Link key={item.href} href={item.href} className="flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white">
-              <span className="w-5 text-center text-lg text-[#1687ff]">{item.symbol}</span>{item.label}
-            </Link>
-          ))}
+    <Link href="/" aria-label="CARZARO home" className="group inline-flex flex-col">
+      <span className="text-[27px] font-black italic leading-none tracking-[-0.075em] text-white">CAR<span className="carzaro-z">Z</span>ARO<span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-blue-500" /></span>
+      <span className="mt-2 text-[8px] font-bold tracking-[0.27em] text-zinc-500">THE AUTOMOTIVE COMMUNITY</span>
+    </Link>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <div className="carzaro-app min-h-screen text-white lg:flex">
+      <aside className="carzaro-sidebar hidden w-[258px] shrink-0 px-6 py-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        <Brand />
+        <div className="mt-12 px-3 text-[9px] font-extrabold uppercase tracking-[0.24em] text-zinc-600">Main menu</div>
+        <nav className="mt-3 space-y-1.5">
+          {items.map((item, index) => {
+            const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/"));
+            return (
+              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={"carzaro-nav-item " + (active ? "is-active" : "")}>
+                <span className="carzaro-nav-icon">{item.symbol}</span>
+                <span>{item.label}</span>
+                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-400 shadow-[0_0_12px_#1687ff]" />}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-          <p className="text-xs font-bold text-white">Made for the ride.</p>
-          <p className="mt-2 text-xs leading-5 text-zinc-500">Your automotive community starts here.</p>
+        <div className="mt-auto overflow-hidden rounded-2xl border border-blue-400/15 bg-gradient-to-br from-blue-500/10 via-[#111722] to-[#0b0e14] p-4">
+          <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg border border-blue-400/20 bg-blue-500/10 text-sm text-blue-300">✦</div>
+          <p className="text-xs font-extrabold tracking-wide">BUILT FOR ENTHUSIASTS</p>
+          <p className="mt-1.5 text-[11px] leading-5 text-zinc-500">Every car. Every bike. Every story.</p>
         </div>
+        <p className="mt-5 px-1 text-[9px] font-semibold tracking-[0.18em] text-zinc-700">CARZARO © 2026</p>
       </aside>
+
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/10 bg-[#08090c]/90 px-5 backdrop-blur-xl sm:px-8">
-          <Link href="/" className="text-xl font-black italic lg:hidden">CAR<span className="text-[#1687ff]">Z</span>ARO</Link>
-          <p className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 lg:block">The automotive community</p>
+        <header className="carzaro-topbar sticky top-0 z-20 flex h-[68px] items-center justify-between px-5 sm:px-8 lg:px-10">
+          <div className="lg:hidden"><Brand /></div>
+          <div className="hidden items-center gap-2 lg:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">The automotive community</p>
+          </div>
           <div className="ml-auto flex items-center gap-3">
-            <Link href="/account" className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-zinc-300 transition hover:border-blue-500/40 hover:text-white">Account</Link>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-400/30 bg-blue-500/10 text-sm font-bold text-blue-300">C</div>
+            <span className="hidden text-[10px] font-semibold tracking-wide text-zinc-600 sm:block">WELCOME TO CARZARO</span>
+            <Link href="/account" className="carzaro-account-link"><span className="mr-2 text-blue-300">◉</span>Account</Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 lg:py-10">{children}</main>
+        <main className="carzaro-main mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{children}</main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/10 bg-[#0b0d12]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">
-        {items.map((item) => (
-          <Link key={item.href} href={item.href} className="flex flex-col items-center gap-1 py-1 text-[10px] font-medium text-zinc-400 hover:text-white">
-            <span className="text-xl leading-6 text-[#1687ff]">{item.symbol}</span>{item.label}
-          </Link>
-        ))}
+
+      <nav className="carzaro-mobile-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden">
+        {items.map((item) => {
+          const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/"));
+          return (
+            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={"carzaro-mobile-item " + (active ? "is-active" : "")}>
+              <span className="text-[20px] leading-6">{item.symbol}</span>
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

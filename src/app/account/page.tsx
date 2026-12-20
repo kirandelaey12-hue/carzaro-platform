@@ -38,7 +38,7 @@ export default function AccountPage() {
     if (!supabase) { setMessage("Supabase-configuratie ontbreekt. Herstart CARZARO en probeer opnieuw."); setBusy(false); return; }
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: window.location.origin + "/account?confirmed=1" } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: window.location.origin + "/carzaro-platform/account/?confirmed=1" } });
         if (error) throw error;
         if (data.session) { setSignedInEmail(data.session.user.email ?? email); setDisplayName(data.session.user.user_metadata?.display_name ?? name); setMessage("Account aangemaakt. Je bent ingelogd."); }
         else setMessage("Account aangemaakt. Open de bevestigingsmail op ditzelfde apparaat. De link brengt je terug naar CARZARO.");

@@ -12,6 +12,7 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState("");
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -21,12 +22,13 @@ export default function AccountPage() {
       if (!active) return;
       if (error) setMessage("Sessie controleren mislukt: " + error.message);
       setSignedInEmail(data.session?.user.email ?? null);
+      setDisplayName(data.session?.user.user_metadata?.display_name ?? "");
       if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
         setMessage("Je e-mailadres is bevestigd. Je account is klaar. Je bent nu ingelogd.");
         window.history.replaceState({}, "", window.location.pathname);
       }
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { if (active) setSignedInEmail(session?.user.email ?? null); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { if (active) { setSignedInEmail(session?.user.email ?? null); setDisplayName(session?.user.user_metadata?.display_name ?? ""); } });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
 
@@ -38,12 +40,12 @@ export default function AccountPage() {
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: window.location.origin + "/account?confirmed=1" } });
         if (error) throw error;
-        if (data.session) { setSignedInEmail(data.session.user.email ?? email); setMessage("Account aangemaakt. Je bent ingelogd."); }
+        if (data.session) { setSignedInEmail(data.session.user.email ?? email); setDisplayName(data.session.user.user_metadata?.display_name ?? name); setMessage("Account aangemaakt. Je bent ingelogd."); }
         else setMessage("Account aangemaakt. Open de bevestigingsmail op ditzelfde apparaat. De link brengt je terug naar CARZARO.");
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        setSignedInEmail(data.user.email ?? email); setMessage("Je bent ingelogd bij CARZARO.");
+        setSignedInEmail(data.user.email ?? email); setDisplayName(data.user.user_metadata?.display_name ?? ""); setMessage("Je bent ingelogd bij CARZARO.");
       }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Er ging iets mis. Probeer opnieuw."); }
     finally { setBusy(false); }
@@ -62,7 +64,7 @@ export default function AccountPage() {
       <div className="grid gap-6 lg:grid-cols-[1.05fr_.95fr]">
         <section className="relative overflow-hidden rounded-3xl border border-blue-400/15 bg-gradient-to-br from-blue-950/55 via-[#111722] to-[#0d1016] p-7 sm:p-9">
           <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
-          <div className="relative"><div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-2xl font-black italic text-blue-300">Z</div><p className="mt-7 text-[10px] font-black tracking-[.25em] text-blue-300">CARZARO MEMBER</p><h2 className="mt-2 break-all text-2xl font-black">{signedInEmail || "Your journey starts here."}</h2><p className="mt-2 max-w-sm text-sm leading-6 text-zinc-400">{signedInEmail ? "Je bent ingelogd. Beheer jouw voorkeuren en beveiliging via settings." : "Maak een account en word deel van de automotive community."}</p>
+          <div className="relative"><div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-2xl font-black italic text-blue-300">Z</div><p className="mt-7 text-[10px] font-black tracking-[.25em] text-blue-300">CARZARO MEMBER</p><h2 className="mt-2 break-all text-2xl font-black">{signedInEmail ? (displayName || signedInEmail) : "Your journey starts here."}</h2>{signedInEmail && <p className="mt-1 break-all text-xs text-zinc-500">{signedInEmail}</p>}<p className="mt-2 max-w-sm text-sm leading-6 text-zinc-400">{signedInEmail ? "Je bent ingelogd. Beheer jouw voorkeuren en beveiliging via settings." : "Maak een account en word deel van de automotive community."}</p>
           {signedInEmail ? <><div className="mt-7 flex flex-wrap gap-3"><Link href="/settings" className="rounded-xl bg-blue-600 px-5 py-3 text-xs font-extrabold hover:bg-blue-500">Open settings ↗</Link><Link href="/profile" className="rounded-xl border border-white/10 bg-white/[.04] px-5 py-3 text-xs font-bold text-zinc-300">View profile</Link></div><button type="button" onClick={signOut} className="mt-6 text-xs font-semibold text-zinc-500 hover:text-red-300">Sign out</button></> : <Link href="/settings" className="mt-7 inline-flex rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-xs font-bold text-zinc-300">Settings preview ↗</Link>}
           </div>
         </section>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 const items = [
   { href: "/", label: "Discover", symbol: "⌕" },
@@ -22,6 +23,7 @@ function Brand() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  useEffect(() => { try { const p = JSON.parse(localStorage.getItem("carzaro-settings-v1") || "{}"); const root = document.documentElement; if (p.accent) root.style.setProperty("--carzaro-accent", p.accent); if (p.background) root.style.setProperty("--carzaro-bg", p.background); if (p.panel) root.style.setProperty("--carzaro-panel", p.panel); root.dataset.carzaroGlow = p.glow === false ? "off" : "on"; root.dataset.carzaroCorners = p.sharp ? "sharp" : "soft"; root.dataset.carzaroCompact = p.compact ? "on" : "off"; } catch {} }, []);
   return (
     <div className="carzaro-app min-h-screen text-white lg:flex">
       <aside className="carzaro-sidebar hidden w-[258px] shrink-0 px-6 py-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">

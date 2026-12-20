@@ -122,3 +122,13 @@ input::placeholder, textarea::placeholder { color: #626a79; }
 html[data-carzaro-accent="purple"] { --accent: #9b72ff; }
 html[data-carzaro-accent="red"] { --accent: #f04455; }
 @media (max-width: 640px) { .carzaro-settings-card { padding: 17px; border-radius: 16px; } }
+
+
+html[data-carzaro-accent="purple"] .bg-blue-600 { background-color: #7650d8 !important; }
+html[data-carzaro-accent="purple"] .bg-blue-500 { background-color: #8b68ed !important; }
+html[data-carzaro-accent="purple"] .text-blue-400, html[data-carzaro-accent="purple"] .text-blue-300 { color: #b49aff !important; }
+html[data-carzaro-accent="purple"] .border-blue-500\/30, html[data-carzaro-accent="purple"] .border-blue-400\/60 { border-color: rgba(155,114,255,.4) !important; }
+html[data-carzaro-accent="red"] .bg-blue-600 { background-color: #c92f43 !important; }
+html[data-carzaro-accent="red"] .bg-blue-500 { background-color: #e23c50 !important; }
+html[data-carzaro-accent="red"] .text-blue-400, html[data-carzaro-accent="red"] .text-blue-300 { color: #ff8290 !important; }
+html[data-carzaro-accent="red"] .border-blue-500\/30, html[data-carzaro-accent="red"] .border-blue-400\/60 { border-color: rgba(240,68,85,.4) !important; }

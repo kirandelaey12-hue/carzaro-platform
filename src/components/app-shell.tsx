@@ -2,59 +2,55 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-const items = [
-  { href: "/", label: "Discover", symbol: "⌕" },
-  { href: "/feed", label: "Feed", symbol: "▤" },
-  { href: "/scan", label: "Scan", symbol: "◎" },
-  { href: "/spots", label: "Spot Library", symbol: "▦" },
-  { href: "/profile", label: "Profile", symbol: "◉" },
+const mainItems = [
+ {href:"/",label:"Discover",symbol:"⌕",key:"discover"},
+ {href:"/feed",label:"Feed",symbol:"▤",key:"feed"},
+ {href:"/inspiration",label:"Inspiration",symbol:"✦",key:"inspiration"},
+ {href:"/collections",label:"Collections",symbol:"▦",key:"collections"},
+ {href:"/scan",label:"Scan",symbol:"◎",key:"scan"},
+ {href:"/spots",label:"Spot Library",symbol:"◈",key:"spots"},
 ];
+const communityItems = [
+ {href:"/messages",label:"Messages",symbol:"✉",key:"messages"},
+ {href:"/events",label:"Events",symbol:"⌖",key:"events"},
+ {href:"/notifications",label:"Notifications",symbol:"♢",key:"notifications"},
+ {href:"/profile",label:"Profile",symbol:"◉",key:"profile"},
+];
+const translations:Record<string,Record<string,string>> = {
+ en:{discover:"Discover",feed:"Feed",inspiration:"Inspiration",collections:"Collections",scan:"Scan",spots:"Spot Library",messages:"Messages",events:"Events",notifications:"Notifications",profile:"Profile",main:"Explore",community:"Community",tagline:"THE AUTOMOTIVE COMMUNITY",account:"My account",profileAction:"My profile"},
+ nl:{discover:"Ontdekken",feed:"Feed",inspiration:"Inspiratie",collections:"Collecties",scan:"Scannen",spots:"Spotbibliotheek",messages:"Berichten",events:"Evenementen",notifications:"Meldingen",profile:"Profiel",main:"Ontdekken",community:"Community",tagline:"DE AUTOMOTIVE COMMUNITY",account:"Mijn account",profileAction:"Mijn profiel"},
+ ja:{discover:"見つける",feed:"フィード",inspiration:"インスピレーション",collections:"コレクション",scan:"スキャン",spots:"スポット",messages:"メッセージ",events:"イベント",notifications:"通知",profile:"プロフィール",main:"探索",community:"コミュニティ",tagline:"自動車コミュニティ",account:"アカウント",profileAction:"プロフィール"},
+ fr:{discover:"Découvrir",feed:"Fil",inspiration:"Inspiration",collections:"Collections",scan:"Scanner",spots:"Mes véhicules",messages:"Messages",events:"Événements",notifications:"Notifications",profile:"Profil",main:"Explorer",community:"Communauté",tagline:"LA COMMUNAUTÉ AUTOMOBILE",account:"Mon compte",profileAction:"Mon profil"},
+ de:{discover:"Entdecken",feed:"Feed",inspiration:"Inspiration",collections:"Sammlungen",scan:"Scannen",spots:"Spot-Bibliothek",messages:"Nachrichten",events:"Events",notifications:"Mitteilungen",profile:"Profil",main:"Entdecken",community:"Community",tagline:"DIE AUTOMOBIL-COMMUNITY",account:"Mein Konto",profileAction:"Mein Profil"},
+ es:{discover:"Explorar",feed:"Feed",inspiration:"Inspiración",collections:"Colecciones",scan:"Escanear",spots:"Vehículos",messages:"Mensajes",events:"Eventos",notifications:"Avisos",profile:"Perfil",main:"Explorar",community:"Comunidad",tagline:"LA COMUNIDAD DEL MOTOR",account:"Mi cuenta",profileAction:"Mi perfil"},
+ pt:{discover:"Explorar",feed:"Feed",inspiration:"Inspiração",collections:"Coleções",scan:"Digitalizar",spots:"Veículos",messages:"Mensagens",events:"Eventos",notifications:"Notificações",profile:"Perfil",main:"Explorar",community:"Comunidade",tagline:"A COMUNIDADE AUTOMOTIVA",account:"Minha conta",profileAction:"Meu perfil"},
+ it:{discover:"Scopri",feed:"Feed",inspiration:"Ispirazione",collections:"Raccolte",scan:"Scansiona",spots:"Veicoli salvati",messages:"Messaggi",events:"Eventi",notifications:"Notifiche",profile:"Profilo",main:"Esplora",community:"Community",tagline:"LA COMMUNITY AUTOMOBILISTICA",account:"Il mio account",profileAction:"Il mio profilo"}
+};
+function Brand(){return <Link href="/" aria-label="CARZARO home" className="carzaro-brand group inline-flex items-center gap-3"><span className="carzaro-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 9H39L27 21H40L9 40L18 25H7L8 9Z" fill="currentColor"/><path d="M13 13H29L21 22H32L14 34L21 26H12L13 13Z" fill="#080B10"/></svg></span><span className="flex flex-col"><span className="text-[25px] font-black italic leading-none tracking-[-.075em] text-white">CAR<span className="carzaro-z">Z</span>ARO<span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[var(--carzaro-accent)]"/></span><span className="mt-1.5 text-[7px] font-bold tracking-[.25em] text-zinc-500">THE AUTOMOTIVE COMMUNITY</span></span></Link>}
 
-function Brand() {
-  return (
-    <Link href="/" aria-label="CARZARO home" className="carzaro-brand group inline-flex items-center gap-3">
-      <span className="carzaro-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 9H39L27 21H40L9 40L18 25H7L8 9Z" fill="currentColor"/><path d="M13 13H29L21 22H32L14 34L21 26H12L13 13Z" fill="#080B10"/></svg></span>
-      <span className="flex flex-col"><span className="text-[25px] font-black italic leading-none tracking-[-.075em] text-white">CAR<span className="carzaro-z">Z</span>ARO<span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[var(--carzaro-accent)]"/></span><span className="mt-1.5 text-[7px] font-bold tracking-[.25em] text-zinc-500">THE AUTOMOTIVE COMMUNITY</span></span>
-    </Link>
-  );
-}
-
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  useEffect(() => { try { const p = JSON.parse(localStorage.getItem("carzaro-settings-v1") || "{}"); const root = document.documentElement; if (p.accent) root.style.setProperty("--carzaro-accent", p.accent); if (p.background) root.style.setProperty("--carzaro-bg", p.background); if (p.panel) root.style.setProperty("--carzaro-panel", p.panel); root.dataset.carzaroGlow = p.glow === false ? "off" : "on"; root.dataset.carzaroCorners = p.sharp ? "sharp" : "soft"; root.dataset.carzaroCompact = p.compact ? "on" : "off"; } catch {} }, []);
-  return (
-    <div className="carzaro-app min-h-screen text-white lg:flex">
-      <aside className="carzaro-sidebar hidden w-[258px] shrink-0 px-6 py-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-        <Brand />
-        <div className="mt-12 px-3 text-[9px] font-extrabold uppercase tracking-[0.24em] text-zinc-600">Main menu</div>
-        <nav className="mt-3 space-y-1.5">
-          {items.map(item => {
-            const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/"));
-            return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={"carzaro-nav-item " + (active ? "is-active" : "")}><span className="carzaro-nav-icon">{item.symbol}</span><span>{item.label}</span>{active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--carzaro-accent)] shadow-[0_0_12px_var(--carzaro-accent)]"/>}</Link>;
-          })}
-        </nav>
-        <div className="mt-auto overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[.06] to-transparent p-4 shadow-xl">
-          <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--carzaro-accent)]/30 bg-[var(--carzaro-accent)]/10 text-lg text-[var(--carzaro-accent)]">✦</div>
-          <p className="text-xs font-extrabold tracking-wide">BUILT FOR ENTHUSIASTS</p><p className="mt-1.5 text-[11px] leading-5 text-zinc-500">Every car. Every bike. Every story.</p>
-        </div>
-        <p className="mt-5 px-1 text-[9px] font-semibold tracking-[0.18em] text-zinc-700">CARZARO © 2026</p>
-      </aside>
-      <div className="min-w-0 flex-1 pb-24 lg:pb-0">
-        <header className="carzaro-topbar sticky top-0 z-20 flex h-[72px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <div className="lg:hidden"><Brand/></div>
-          <div className="hidden items-center gap-2 lg:flex"><span className="h-1.5 w-1.5 rounded-full bg-[var(--carzaro-accent)]"/><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">The automotive community</p></div>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <Link href="/profile" className="carzaro-top-action"><span>◉</span><span className="hidden sm:inline">My profile</span></Link>
-            <Link href="/account" className="carzaro-account-link"><span className="mr-2 text-[var(--carzaro-accent)]">↗</span>My account</Link>
-          </div>
-        </header>
-        <main className="carzaro-main mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{children}</main>
-      </div>
-      <nav className="carzaro-mobile-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden">
-        {items.map(item => {const active=pathname===item.href||(item.href!=="/"&&pathname.startsWith(item.href+"/"));return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} className={"carzaro-mobile-item "+(active?"is-active":"")}><span className="text-[20px] leading-6">{item.symbol}</span><span>{item.label}</span></Link>;})}
-      </nav>
-    </div>
-  );
+export function AppShell({children}:{children:React.ReactNode}){
+ const pathname=usePathname();
+ const [language,setLanguage]=useState("en");
+ useEffect(()=>{try{const p=JSON.parse(localStorage.getItem("carzaro-settings-v1")||"{}");const root=document.documentElement;if(p.accent)root.style.setProperty("--carzaro-accent",p.accent);if(p.background)root.style.setProperty("--carzaro-bg",p.background);if(p.panel)root.style.setProperty("--carzaro-panel",p.panel);root.dataset.carzaroGlow=p.glow===false?"off":"on";root.dataset.carzaroCorners=p.sharp?"sharp":"soft";root.dataset.carzaroCompact=p.compact?"on":"off";setLanguage(localStorage.getItem("carzaro-language")||"en");}catch{}},[]);
+ const t=translations[language]||translations.en;
+ const renderItem=(item:typeof mainItems[number])=>{const active=pathname===item.href||(item.href!=="/"&&pathname.startsWith(item.href+"/"));return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} className={"carzaro-nav-item "+(active?"is-active":"")}><span className="carzaro-nav-icon">{item.symbol}</span><span>{t[item.key]||item.label}</span>{active&&<span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--carzaro-accent)] shadow-[0_0_12px_var(--carzaro-accent)]"/>}</Link>};
+ const mobileItems=[mainItems[0],mainItems[2],mainItems[4],communityItems[0],communityItems[3]];
+ return <div className="carzaro-app min-h-screen text-white lg:flex">
+  <aside className="carzaro-sidebar hidden w-[270px] shrink-0 px-5 py-7 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+   <Brand/>
+   <div className="mt-10 flex items-center justify-between px-3"><span className="text-[9px] font-black uppercase tracking-[.24em] text-zinc-600">{t.main}</span><span className="text-[9px] font-bold text-zinc-700">01 / 02</span></div>
+   <nav className="mt-3 space-y-1">{mainItems.map(renderItem)}</nav>
+   <div className="mt-7 flex items-center justify-between px-3"><span className="text-[9px] font-black uppercase tracking-[.24em] text-zinc-600">{t.community}</span><span className="h-px flex-1 ml-3 bg-white/[.07]"/></div>
+   <nav className="mt-3 space-y-1">{communityItems.map(renderItem)}</nav>
+   <div className="mt-auto overflow-hidden rounded-2xl border border-[var(--carzaro-accent)]/20 bg-gradient-to-br from-[var(--carzaro-accent)]/15 via-white/[.035] to-transparent p-4 shadow-xl"><div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--carzaro-accent)]/30 bg-[var(--carzaro-accent)]/10 text-lg text-[var(--carzaro-accent)]">✦</div><p className="text-xs font-black tracking-wide">BUILT FOR ENTHUSIASTS</p><p className="mt-1.5 text-[10px] leading-5 text-zinc-500">Every car. Every bike. Every story.</p><div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/3 rounded-full bg-[var(--carzaro-accent)]"/></div></div>
+   <div className="mt-4 flex items-center justify-between px-1"><span className="text-[9px] font-semibold tracking-[.18em] text-zinc-700">CARZARO © 2026</span><Link href="/settings" className="text-[10px] font-bold text-zinc-500 hover:text-white">SETTINGS ↗</Link></div>
+  </aside>
+  <div className="min-w-0 flex-1 pb-24 lg:pb-0">
+   <header className="carzaro-topbar sticky top-0 z-20 flex h-[72px] items-center justify-between px-5 sm:px-8 lg:px-10"><div className="lg:hidden"><Brand/></div><div className="hidden items-center gap-2 lg:flex"><span className="h-1.5 w-1.5 rounded-full bg-[var(--carzaro-accent)] shadow-[0_0_10px_var(--carzaro-accent)]"/><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">{t.tagline}</p></div><div className="ml-auto flex items-center gap-2 sm:gap-3"><Link href="/notifications" aria-label="Notifications" className="carzaro-top-action"><span>♢</span></Link><Link href="/profile" className="carzaro-top-action"><span>◉</span><span className="hidden sm:inline">{t.profileAction}</span></Link><Link href="/account" className="carzaro-account-link"><span className="mr-2 text-[var(--carzaro-accent)]">↗</span>{t.account}</Link></div></header>
+   <main className="carzaro-main mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{children}</main>
+  </div>
+  <nav className="carzaro-mobile-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden">{mobileItems.map(item=>{const active=pathname===item.href||(item.href!=="/"&&pathname.startsWith(item.href+"/"));return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} className={"carzaro-mobile-item "+(active?"is-active":"")}><span className="text-[20px] leading-6">{item.symbol}</span><span>{t[item.key]||item.label}</span></Link>})}</nav>
+ </div>;
 }

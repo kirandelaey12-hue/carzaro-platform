@@ -62,7 +62,7 @@ export default function SettingsPage() {
     setLoaded(true);
   }, []);
 
-  function update<K extends keyof Preferences>(key: K, value: Preferences[K]) {
+  useEffect(() => {\n    if (loaded) document.documentElement.dataset.carzaroAccent = prefs.accent;\n  }, [loaded, prefs.accent]);\n\n  function update<K extends keyof Preferences>(key: K, value: Preferences[K]) {
     setPrefs(old => ({ ...old, [key]: value }));
     setSaved("");
   }

@@ -194,3 +194,68 @@ html[data-carzaro-compact="on"] .carzaro-main .space-y-8 > :not([hidden]) ~ :not
 .carzaro-main .bg-gradient-to-br { background-image:linear-gradient(145deg,color-mix(in srgb,var(--carzaro-panel) 92%,white 2%),var(--carzaro-panel)); }
 @media(min-width:1024px){.carzaro-sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#252c37 transparent}}
 @media(max-width:640px){.carzaro-main .columns-2{column-gap:.65rem}.carzaro-main .columns-2 article{margin-bottom:.65rem}}
+
+
+/* Responsive CARZARO layout refinement */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+.carzaro-app { min-height: 100svh; }
+.carzaro-sidebar { width: 258px; padding-left: 18px; padding-right: 18px; }
+.carzaro-main { min-width: 0; width: 100%; }
+.carzaro-main > * { min-width: 0; }
+.carzaro-main img, .carzaro-main video { max-width: 100%; }
+.carzaro-topbar { min-height: 68px; }
+.carzaro-top-action { min-height: 40px; }
+.carzaro-mobile-nav {
+  left: 12px; right: 12px; bottom: max(env(safe-area-inset-bottom), 10px);
+  min-height: 66px; padding: 7px 8px 8px; border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px; box-shadow: 0 16px 45px rgba(0,0,0,.48);
+  grid-template-columns: repeat(5,minmax(0,1fr));
+}
+.carzaro-mobile-item {
+  position: relative; min-height: 49px; justify-content: center; gap: 2px;
+  padding: 4px 1px; border-radius: 13px; font-size: 9px; line-height: 1.15;
+  white-space: nowrap; overflow: hidden;
+}
+.carzaro-mobile-item.is-active { background: color-mix(in srgb,var(--carzaro-accent) 12%,transparent); }
+.carzaro-mobile-item.is-active::before {
+  content: ""; position: absolute; top: 0; left: 35%; right: 35%; height: 2px;
+  border-radius: 99px; background: var(--carzaro-accent);
+}
+.carzaro-mobile-scan { margin: -13px 3px 0; min-height: 58px; border: 1px solid color-mix(in srgb,var(--carzaro-accent) 48%,transparent); border-radius: 16px; background: linear-gradient(145deg,color-mix(in srgb,var(--carzaro-accent) 28%,#111722),#111722); color: white; box-shadow: 0 8px 24px color-mix(in srgb,var(--carzaro-accent) 20%,transparent); }
+.carzaro-mobile-scan span:first-child { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: var(--carzaro-accent); color: #06101c; font-size: 20px; font-weight: 900; }
+.carzaro-mobile-scan.is-active { background: color-mix(in srgb,var(--carzaro-accent) 24%,#111722); }
+@media (max-width: 640px) {
+  .carzaro-main { padding: 22px 14px 28px; }
+  .carzaro-main > div { gap: 1.25rem; }
+  .carzaro-main h1 { font-size: clamp(2rem,9vw,2.7rem); line-height: 1.02; }
+  .carzaro-main h2 { overflow-wrap: anywhere; }
+  .carzaro-main .grid { min-width: 0; }
+  .carzaro-main .grid-cols-2 { gap: 10px; }
+  .carzaro-main article { min-width: 0; }
+  .carzaro-main article h3 { overflow-wrap: anywhere; }
+  .carzaro-main button, .carzaro-main a { touch-action: manipulation; }
+  .carzaro-main input, .carzaro-main select, .carzaro-main textarea { font-size: 16px; }
+  .carzaro-main .carzaro-settings-card { padding: 15px; }
+  .carzaro-topbar { height: 62px; padding-left: 13px; padding-right: 13px; }
+  .carzaro-topbar .carzaro-brand { gap: 8px; }
+  .carzaro-topbar .carzaro-brand-mark { width: 31px; height: 31px; border-radius: 10px; }
+  .carzaro-topbar .carzaro-brand-mark svg { width: 22px; height: 22px; }
+  .carzaro-topbar .carzaro-brand span.text-\\[25px\\] { font-size: 21px; }
+  .carzaro-topbar .carzaro-brand span.text-\\[7px\\] { font-size: 6px; }
+  .carzaro-top-action { width: 39px; height: 39px; justify-content: center; padding: 0; }
+  .carzaro-top-action span:first-child { margin: 0; }
+  .carzaro-account-link { padding: 9px 10px; font-size: 10px; }
+  .carzaro-app > div { padding-bottom: 105px; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .carzaro-main { padding-left: 24px; padding-right: 24px; }
+}
+@media (min-width: 1024px) {
+  .carzaro-sidebar { width: 258px; }
+  .carzaro-main { padding-left: clamp(24px,3vw,48px); padding-right: clamp(24px,3vw,48px); }
+  .carzaro-mobile-nav { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

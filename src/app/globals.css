@@ -184,3 +184,13 @@ html[data-carzaro-compact="on"] .carzaro-main .space-y-8 > :not([hidden]) ~ :not
 .bg-blue-600,.bg-blue-500 { background-color:var(--carzaro-accent)!important; }
 .border-blue-500,.border-blue-400 { border-color:color-mix(in srgb,var(--carzaro-accent) 65%,transparent)!important; }
 .ring-blue-500 { --tw-ring-color:var(--carzaro-accent)!important; }
+
+/* CARZARO community feature surfaces */
+.carzaro-nav-item { min-height:43px; border-radius:11px; font-size:11px; letter-spacing:.01em; }
+.carzaro-nav-icon { display:flex; width:22px; height:22px; align-items:center; justify-content:center; border-radius:7px; background:rgba(255,255,255,.025); font-size:17px; }
+.carzaro-nav-item.is-active .carzaro-nav-icon { background:color-mix(in srgb,var(--carzaro-accent) 15%,transparent); }
+.carzaro-main .columns-2 article, .carzaro-main .columns-3 article { break-inside:avoid; }
+.carzaro-main article img { display:block; }
+.carzaro-main .bg-gradient-to-br { background-image:linear-gradient(145deg,color-mix(in srgb,var(--carzaro-panel) 92%,white 2%),var(--carzaro-panel)); }
+@media(min-width:1024px){.carzaro-sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#252c37 transparent}}
+@media(max-width:640px){.carzaro-main .columns-2{column-gap:.65rem}.carzaro-main .columns-2 article{margin-bottom:.65rem}}

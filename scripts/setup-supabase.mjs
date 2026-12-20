@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { writeFile } from "node:fs/promises";
+import { writeFile, stat, rmdir, access } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const rl = createInterface({ input: stdin, output: stdout });
@@ -20,7 +20,16 @@ try {
     "NEXT_PUBLIC_SUPABASE_URL=" + url.replace(/\/$/, "") + "\n" +
     "NEXT_PUBLIC_SUPABASE_ANON_KEY=" + key + "\n";
 
+  await access(resolve(process.cwd(), "package.json"));
   const target = resolve(process.cwd(), ".env.local");
+  try {
+    const existing = await stat(target);
+    if (existing.isDirectory()) {
+      await rmdir(target);
+    }
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code !== "ENOENT") throw error;
+  }
   await writeFile(target, content, { encoding: "utf8", mode: 0o600 });
   console.log("\nKlaar. .env.local staat in de hoofdmap van CARZARO.");
   console.log("Herstart nu de ontwikkelserver met: npm run dev");

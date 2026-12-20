@@ -5,161 +5,38 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 
 type Preferences = {
-  showProfile: boolean;
-  allowMessages: boolean;
-  emailUpdates: boolean;
-  likeNotifications: boolean;
-  commentNotifications: boolean;
-  carContent: boolean;
-  motorcycleContent: boolean;
-  mopedContent: boolean;
-  hiddenBrands: string;
-  accent: "blue" | "purple" | "red";
+  accent: string; background: string; panel: string; glow: boolean; sharp: boolean; compact: boolean;
+  showProfile: boolean; allowMessages: boolean; emailUpdates: boolean; likeNotifications: boolean; commentNotifications: boolean;
+  carContent: boolean; motorcycleContent: boolean; mopedContent: boolean; hiddenBrands: string;
 };
-
 const defaults: Preferences = {
-  showProfile: true,
-  allowMessages: true,
-  emailUpdates: false,
-  likeNotifications: true,
-  commentNotifications: true,
-  carContent: true,
-  motorcycleContent: true,
-  mopedContent: true,
-  hiddenBrands: "",
-  accent: "blue",
+  accent:"#1687ff", background:"#080b10", panel:"#111722", glow:true, sharp:false, compact:false,
+  showProfile:true, allowMessages:true, emailUpdates:false, likeNotifications:true, commentNotifications:true,
+  carContent:true, motorcycleContent:true, mopedContent:true, hiddenBrands:""
 };
-
-function Toggle({ label, description, checked, onChange }: { label: string; description: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <label className="flex cursor-pointer items-center justify-between gap-5 py-4">
-      <span><span className="block text-sm font-semibold text-zinc-200">{label}</span><span className="mt-1 block text-xs leading-5 text-zinc-500">{description}</span></span>
-      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="carzaro-toggle" />
-    </label>
-  );
-}
-
-export default function SettingsPage() {
-  const [prefs, setPrefs] = useState<Preferences>(defaults);
-  const [loaded, setLoaded] = useState(false);
-  const [saved, setSaved] = useState("");
-  const [email, setEmail] = useState("");
-  const [currentEmail, setCurrentEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [accountMessage, setAccountMessage] = useState("");
-  const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("carzaro-settings-v1");
-      if (raw) setPrefs({ ...defaults, ...JSON.parse(raw) });
-    } catch { /* Keep defaults if local settings are invalid. */ }
-    const supabase = getSupabase();
-    if (supabase) supabase.auth.getUser().then(({ data }) => {
-      setSignedIn(!!data.user);
-      setEmail(data.user?.email ?? "");
-      setCurrentEmail(data.user?.email ?? "");
-    });
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) document.documentElement.dataset.carzaroAccent = prefs.accent;
-  }, [loaded, prefs.accent]);
-
-  function update<K extends keyof Preferences>(key: K, value: Preferences[K]) {
-    setPrefs(old => ({ ...old, [key]: value }));
-    setSaved("");
-  }
-
-  function save() {
-    localStorage.setItem("carzaro-settings-v1", JSON.stringify(prefs));
-    document.documentElement.dataset.carzaroAccent = prefs.accent;
-    setSaved("Jouw voorkeuren zijn opgeslagen op dit apparaat.");
-  }
-
-  async function updateAccount(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const supabase = getSupabase();
-    if (!supabase || !signedIn) {
-      setAccountMessage("Log eerst in via jouw account.");
-      return;
-    }
-    if (!email.trim() && !password) return;
-    setBusy(true);
-    setAccountMessage("");
-    try {
-      const changes: { email?: string; password?: string } = {};
-      if (email.trim()) changes.email = email.trim();
-      if (password) changes.password = password;
-      const { error } = await supabase.auth.updateUser(changes);
-      if (error) throw error;
-      setAccountMessage(email.trim() ? "Accountgegevens bijgewerkt. Voor een nieuw e-mailadres ontvang je een bevestigingsmail." : "Jouw wachtwoord is bijgewerkt.");
-      setPassword("");
-    } catch (error) {
-      setAccountMessage(error instanceof Error ? error.message : "Bijwerken is mislukt.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!loaded) return <div className="mx-auto max-w-4xl py-20 text-center text-sm text-zinc-500">Settings laden...</div>;
-
-  return (
-    <div className="mx-auto max-w-4xl space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><Link href="/account" className="text-xs font-semibold text-blue-400 hover:text-blue-300">← Terug naar account</Link><p className="mt-5 text-[10px] font-black tracking-[.28em] text-blue-400">PERSONALISE YOUR EXPERIENCE</p><h1 className="mt-2 text-4xl font-black tracking-[-.055em]">Settings<span className="text-blue-400">.</span></h1><p className="mt-2 text-sm text-zinc-500">Beheer jouw CARZARO voorkeuren en account.</p></div>
-        <button onClick={save} className="rounded-xl bg-blue-600 px-5 py-3 text-xs font-extrabold shadow-lg shadow-blue-950/30 hover:bg-blue-500">Save changes</button>
-      </div>
-
-      <section className="carzaro-settings-card">
-        <div className="carzaro-settings-heading"><span className="carzaro-settings-icon">◈</span><div><h2>Appearance</h2><p>Geef CARZARO jouw eigen accentkleur.</p></div></div>
-        <div className="grid gap-3 pt-5 sm:grid-cols-3">
-          {([{ id: "blue", label: "Electric blue", color: "#1687ff" }, { id: "purple", label: "Purple", color: "#9b72ff" }, { id: "red", label: "Racing red", color: "#f04455" }] as const).map(item => <button key={item.id} onClick={() => update("accent", item.id)} className={"flex items-center gap-3 rounded-xl border p-4 text-left text-xs font-bold transition " + (prefs.accent === item.id ? "border-blue-400/60 bg-blue-500/10 text-white" : "border-white/10 bg-white/[.02] text-zinc-400 hover:border-white/20")}><span className="h-4 w-4 rounded-full" style={{ background: item.color, boxShadow: "0 0 15px " + item.color + "66" }} />{item.label}{prefs.accent === item.id && <span className="ml-auto text-blue-300">✓</span>}</button>)}
-        </div>
-      </section>
-
-      <section className="carzaro-settings-card">
-        <div className="carzaro-settings-heading"><span className="carzaro-settings-icon">◎</span><div><h2>Privacy</h2><p>Bepaal hoe andere leden jou zien.</p></div></div>
-        <div className="divide-y divide-white/[.06] pt-2">
-          <Toggle label="Public profile" description="Laat jouw profiel zien aan andere CARZARO leden." checked={prefs.showProfile} onChange={v => update("showProfile", v)} />
-          <Toggle label="Allow messages" description="Sta berichten van andere leden toe zodra messaging beschikbaar is." checked={prefs.allowMessages} onChange={v => update("allowMessages", v)} />
-        </div>
-        <p className="mt-3 rounded-lg bg-white/[.025] p-3 text-[11px] leading-5 text-zinc-500">Privacyvoorkeuren worden momenteel lokaal opgeslagen. Publieke profielinstellingen worden actief zodra de community backend hierop is aangesloten.</p>
-      </section>
-
-      <section className="carzaro-settings-card">
-        <div className="carzaro-settings-heading"><span className="carzaro-settings-icon">⌁</span><div><h2>Notifications</h2><p>Kies welke meldingen jij wilt ontvangen.</p></div></div>
-        <div className="divide-y divide-white/[.06] pt-2">
-          <Toggle label="Likes" description="Voorkeur voor meldingen wanneer iemand jouw post leuk vindt." checked={prefs.likeNotifications} onChange={v => update("likeNotifications", v)} />
-          <Toggle label="Comments" description="Voorkeur voor meldingen bij reacties op jouw posts." checked={prefs.commentNotifications} onChange={v => update("commentNotifications", v)} />
-          <Toggle label="Email updates" description="Toestemming voor toekomstige CARZARO updates per e-mail." checked={prefs.emailUpdates} onChange={v => update("emailUpdates", v)} />
-        </div>
-        <p className="mt-3 text-[11px] text-zinc-600">Meldingen worden nog niet verstuurd. Jouw keuzes worden alvast bewaard.</p>
-      </section>
-
-      <section className="carzaro-settings-card">
-        <div className="carzaro-settings-heading"><span className="carzaro-settings-icon">⌕</span><div><h2>Feed preferences</h2><p>Kies welke voertuigen jij in Discover wilt zien.</p></div></div>
-        <div className="grid gap-3 pt-5 sm:grid-cols-3">
-          {([{ key: "carContent", label: "Cars" }, { key: "motorcycleContent", label: "Motorcycles" }, { key: "mopedContent", label: "Mopeds" }] as const).map(item => <label key={item.key} className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/[.02] p-4 text-sm font-semibold"><input type="checkbox" checked={prefs[item.key]} onChange={e => update(item.key, e.target.checked)} className="h-4 w-4 accent-blue-500" />{item.label}</label>)}
-        </div>
-        <label className="mt-5 block text-xs font-semibold text-zinc-400">Hide brands <span className="font-normal text-zinc-600">Separate names with commas</span><input value={prefs.hiddenBrands} onChange={e => update("hiddenBrands", e.target.value)} placeholder="For example: Tesla, Ferrari" className="mt-2 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-blue-500" /></label>
-        <p className="mt-3 text-[11px] text-zinc-600">Deze voorkeuren worden bewaard. De Discover filters worden in een volgende koppeling op deze instellingen aangesloten.</p>
-      </section>
-
-      <section className="carzaro-settings-card">
-        <div className="carzaro-settings-heading"><span className="carzaro-settings-icon">♙</span><div><h2>Account & security</h2><p>Werk jouw inloggegevens bij.</p></div></div>
-        {!signedIn ? <div className="mt-5 rounded-xl border border-white/10 bg-white/[.025] p-4 text-sm text-zinc-400">Je bent niet ingelogd. <Link href="/account" className="font-bold text-blue-400">Ga naar account ↗</Link></div> : <form onSubmit={updateAccount} className="mt-5 space-y-4">
-          <label className="block text-xs font-semibold text-zinc-400">Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-blue-500" /></label>
-          <label className="block text-xs font-semibold text-zinc-400">New password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="Leave empty to keep current password" className="mt-2 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-blue-500" /></label>
-          <button disabled={busy || (!email.trim() && !password)} className="rounded-xl border border-blue-500/40 bg-blue-500/10 px-5 py-3 text-xs font-bold text-blue-200 disabled:opacity-40">{busy ? "Updating..." : "Update account"}</button>
-        </form>}
-        {accountMessage && <p role="status" className="mt-4 rounded-xl border border-blue-500/20 bg-blue-500/10 p-3 text-xs text-blue-200">{accountMessage}</p>}
-      </section>
-
-      {saved && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/[.08] p-4 text-sm text-emerald-300">{saved}</p>}
-      <div className="flex justify-end"><button onClick={save} className="rounded-xl bg-blue-600 px-6 py-3.5 text-xs font-extrabold hover:bg-blue-500">Save all settings</button></div>
-    </div>
-  );
+const presets=[{name:"Electric blue",accent:"#1687ff",background:"#080b10",panel:"#111722"},{name:"Acid green",accent:"#b7f333",background:"#090d0b",panel:"#151c17"},{name:"Racing red",accent:"#ff3d50",background:"#10090b",panel:"#1c1115"},{name:"Violet",accent:"#9b72ff",background:"#0c0912",panel:"#171321"},{name:"Ice white",accent:"#b9dfff",background:"#080d13",panel:"#121c26"},{name:"Orange",accent:"#ff852e",background:"#100b07",panel:"#1d160f"}];
+function Toggle({label,description,checked,onChange}:{label:string;description:string;checked:boolean;onChange:(v:boolean)=>void}){return <label className="flex cursor-pointer items-center justify-between gap-5 border-b border-white/[.055] py-4 last:border-0"><span><span className="block text-sm font-semibold text-zinc-200">{label}</span><span className="mt-1 block text-xs leading-5 text-zinc-500">{description}</span></span><input type="checkbox" checked={checked} onChange={e=>onChange(e.target.checked)} className="carzaro-toggle"/></label>}
+function ColorField({label,value,onChange}:{label:string;value:string;onChange:(v:string)=>void}){return <label className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/20 p-3"><span className="text-xs font-semibold text-zinc-300">{label}</span><span className="flex items-center gap-2"><input aria-label={label} type="color" value={value} onChange={e=>onChange(e.target.value)} className="h-9 w-11 cursor-pointer rounded-lg border-0 bg-transparent"/><input aria-label={label+" hex code"} value={value} onChange={e=>/^#[0-9a-fA-F]{6}$/.test(e.target.value)&&onChange(e.target.value)} className="w-[86px] rounded-lg border border-white/10 bg-black/30 px-2 py-2 font-mono text-[11px] text-zinc-300 outline-none"/></span></label>}
+export default function SettingsPage(){
+ const [prefs,setPrefs]=useState<Preferences>(defaults),[loaded,setLoaded]=useState(false),[saved,setSaved]=useState(""),[email,setEmail]=useState(""),[currentEmail,setCurrentEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[accountMessage,setAccountMessage]=useState(""),[signedIn,setSignedIn]=useState(false);
+ useEffect(()=>{try{const raw=localStorage.getItem("carzaro-settings-v1");if(raw)setPrefs({...defaults,...JSON.parse(raw)});}catch{}const supabase=getSupabase();if(supabase)supabase.auth.getUser().then(({data})=>{setSignedIn(!!data.user);setEmail(data.user?.email??"");setCurrentEmail(data.user?.email??"");});setLoaded(true);},[]);
+ useEffect(()=>{if(!loaded)return;const root=document.documentElement;root.style.setProperty("--carzaro-accent",prefs.accent);root.style.setProperty("--carzaro-bg",prefs.background);root.style.setProperty("--carzaro-panel",prefs.panel);root.dataset.carzaroGlow=prefs.glow?"on":"off";root.dataset.carzaroCorners=prefs.sharp?"sharp":"soft";root.dataset.carzaroCompact=prefs.compact?"on":"off";},[loaded,prefs]);
+ function update<K extends keyof Preferences>(key:K,value:Preferences[K]){setPrefs(old=>({...old,[key]:value}));setSaved("");}
+ function save(){localStorage.setItem("carzaro-settings-v1",JSON.stringify(prefs));setSaved("Jouw persoonlijke CARZARO instellingen zijn opgeslagen.");}
+ function applyPreset(p:typeof presets[number]){setPrefs(old=>({...old,accent:p.accent,background:p.background,panel:p.panel}));setSaved("");}
+ async function updateAccount(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const supabase=getSupabase();if(!supabase||!signedIn){setAccountMessage("Log eerst in via jouw account.");return;}const emailChanged=email.trim()!==currentEmail;if(!emailChanged&&!password){setAccountMessage("Vul een nieuw e-mailadres of wachtwoord in.");return;}setBusy(true);setAccountMessage("");try{const changes:{email?:string;password?:string}={};if(emailChanged&&email.trim())changes.email=email.trim();if(password)changes.password=password;const {error}=await supabase.auth.updateUser(changes);if(error)throw error;setAccountMessage(emailChanged?"Bevestig jouw nieuwe e-mailadres via de mail die je ontvangt.":"Jouw wachtwoord is bijgewerkt.");setCurrentEmail(email.trim());setPassword("");}catch(e){setAccountMessage(e instanceof Error?e.message:"Bijwerken mislukt.");}finally{setBusy(false);}}
+ if(!loaded)return <div className="py-20 text-center text-sm text-zinc-500">Settings laden...</div>;
+ return <div className="mx-auto max-w-5xl space-y-7">
+  <header className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/profile" className="text-xs font-bold text-[var(--carzaro-accent)]">← Terug naar profiel</Link><p className="mt-5 text-[10px] font-black tracking-[.3em] text-[var(--carzaro-accent)]">CONTROL YOUR EXPERIENCE</p><h1 className="mt-2 text-4xl font-black tracking-[-.06em] sm:text-5xl">Settings<span className="text-[var(--carzaro-accent)]">.</span></h1><p className="mt-2 text-sm text-zinc-500">Maak CARZARO helemaal jouw eigen stijl.</p></div><button onClick={save} className="carzaro-primary-button">Save changes <span>↗</span></button></header>
+  <section className="carzaro-settings-card"><div className="carzaro-settings-heading"><span className="carzaro-settings-icon">◈</span><div><h2>Appearance studio</h2><p>Stel iedere kleur zelf in en bekijk jouw stijl live.</p></div></div>
+   <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_.9fr]"><div><p className="mb-3 text-[10px] font-black tracking-[.2em] text-zinc-500">QUICK PRESETS</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{presets.map(p=><button key={p.name} onClick={()=>applyPreset(p)} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 p-3 text-left text-[11px] font-bold text-zinc-300 hover:border-white/25"><span className="h-5 w-5 rounded-full" style={{background:p.accent,boxShadow:"0 0 15px "+p.accent+"66"}}/>{p.name}</button>)}</div><div className="mt-5 grid gap-3 sm:grid-cols-2"><ColorField label="Accent colour" value={prefs.accent} onChange={v=>update("accent",v)}/><ColorField label="Background" value={prefs.background} onChange={v=>update("background",v)}/><ColorField label="Cards and panels" value={prefs.panel} onChange={v=>update("panel",v)}/></div></div>
+    <div className="carzaro-theme-preview" style={{background:prefs.background,borderColor:prefs.accent+"55"}}><div className="flex items-center justify-between"><span className="text-[9px] font-black tracking-[.2em]" style={{color:prefs.accent}}>LIVE PREVIEW</span><span className="text-[9px] text-zinc-500">CARZARO UI</span></div><div className="mt-7 rounded-2xl border p-4 shadow-2xl" style={{background:prefs.panel,borderColor:prefs.accent+"44",boxShadow:prefs.glow?"0 15px 40px "+prefs.accent+"20":"none"}}><div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{background:prefs.accent}}/><span className="text-[10px] font-black tracking-widest">CARZARO</span></div><h3 className="mt-5 text-2xl font-black">Built to stand out<span style={{color:prefs.accent}}>.</span></h3><p className="mt-2 text-[10px] text-zinc-500">Your style. Your community.</p><button className="mt-5 rounded-lg px-4 py-2 text-[10px] font-black text-black" style={{background:prefs.accent}}>Preview action</button></div></div></div>
+   <div className="mt-5 grid gap-1 sm:grid-cols-3"><Toggle label="Neon glow" description="Laat accenten een lichte gloed geven." checked={prefs.glow} onChange={v=>update("glow",v)}/><Toggle label="Sharp corners" description="Strakkere hoeken voor een agressievere look." checked={prefs.sharp} onChange={v=>update("sharp",v)}/><Toggle label="Compact layout" description="Minder witruimte en compactere kaarten." checked={prefs.compact} onChange={v=>update("compact",v)}/></div><p className="mt-3 text-[10px] text-zinc-600">De preview past direct aan. Klik op Save changes om jouw keuze te bewaren.</p>
+  </section>
+  <section className="carzaro-settings-card"><div className="carzaro-settings-heading"><span className="carzaro-settings-icon">◎</span><div><h2>Privacy & profile</h2><p>Beheer jouw zichtbaarheid en contactvoorkeuren.</p></div></div><div className="pt-2"><Toggle label="Public profile" description="Voorkeur voor zichtbaarheid van jouw profiel." checked={prefs.showProfile} onChange={v=>update("showProfile",v)}/><Toggle label="Allow messages" description="Voorkeur voor privéberichten wanneer messaging beschikbaar is." checked={prefs.allowMessages} onChange={v=>update("allowMessages",v)}/></div><p className="mt-2 text-[10px] text-zinc-600">Deze privacykeuzes worden bewaard. Publieke profielregels en berichten zijn nog niet aangesloten.</p></section>
+  <section className="carzaro-settings-card"><div className="carzaro-settings-heading"><span className="carzaro-settings-icon">⌁</span><div><h2>Notifications</h2><p>Kies jouw toekomstige meldingsvoorkeuren.</p></div></div><div className="pt-2"><Toggle label="Likes" description="Meldingsvoorkeur voor likes op jouw posts." checked={prefs.likeNotifications} onChange={v=>update("likeNotifications",v)}/><Toggle label="Comments" description="Meldingsvoorkeur voor reacties." checked={prefs.commentNotifications} onChange={v=>update("commentNotifications",v)}/><Toggle label="Email updates" description="Toestemming voor toekomstige updates per e-mail." checked={prefs.emailUpdates} onChange={v=>update("emailUpdates",v)}/></div><p className="mt-2 text-[10px] text-zinc-600">Meldingen worden nog niet verstuurd.</p></section>
+  <section className="carzaro-settings-card"><div className="carzaro-settings-heading"><span className="carzaro-settings-icon">⌕</span><div><h2>Discover preferences</h2><p>Filter jouw automotive feed.</p></div></div><div className="grid gap-1 pt-2 sm:grid-cols-3"><Toggle label="Cars" description="Toon auto's in Discover." checked={prefs.carContent} onChange={v=>update("carContent",v)}/><Toggle label="Motorcycles" description="Toon motoren in Discover." checked={prefs.motorcycleContent} onChange={v=>update("motorcycleContent",v)}/><Toggle label="Mopeds" description="Toon brommers in Discover." checked={prefs.mopedContent} onChange={v=>update("mopedContent",v)}/></div><label className="mt-5 block text-xs font-semibold text-zinc-400">Hidden brands<input value={prefs.hiddenBrands} onChange={e=>update("hiddenBrands",e.target.value)} placeholder="Tesla, Ferrari, ..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-[var(--carzaro-accent)]"/><span className="mt-2 block text-[10px] text-zinc-600">Scheid merknamen met komma's.</span></label></section>
+  <section className="carzaro-settings-card"><div className="carzaro-settings-heading"><span className="carzaro-settings-icon">♙</span><div><h2>Account & security</h2><p>Jouw inloggegevens en beveiliging.</p></div></div>{!signedIn?<p className="mt-4 text-sm text-zinc-400">Log in via <Link href="/account" className="font-bold text-[var(--carzaro-accent)]">My account ↗</Link>.</p>:<form onSubmit={updateAccount} className="mt-5 space-y-4"><label className="block text-xs font-semibold text-zinc-400">Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-[var(--carzaro-accent)]"/></label><label className="block text-xs font-semibold text-zinc-400">New password<input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" className="mt-2 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-[var(--carzaro-accent)]"/></label><button disabled={busy||(!password&&email.trim()===currentEmail)} className="carzaro-secondary-button">{busy?"Updating...":"Update account"}</button></form>}{accountMessage&&<p role="status" className="mt-4 text-xs text-[var(--carzaro-accent)]">{accountMessage}</p>}</section>
+  <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>{setPrefs(defaults);setSaved("");}} className="text-xs font-semibold text-zinc-500 hover:text-white">Reset all preferences</button><button onClick={save} className="carzaro-primary-button">Save all settings ↗</button></div>{saved&&<p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/[.07] p-4 text-sm text-emerald-300">{saved}</p>}
+ </div>;
 }

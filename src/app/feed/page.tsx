@@ -1,1 +1,2 @@
-export default function FeedPage() { return <section><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">Community</p><h1 className="mt-3 text-4xl font-black">Your Feed</h1><p className="mt-4 max-w-xl text-sm leading-6 text-zinc-400">Posts from automotive creators and enthusiasts will appear here.</p><div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.025] p-8"><p className="font-semibold">Your feed is getting ready.</p><p className="mt-2 text-sm text-zinc-500">The next step is building posts, likes and comments.</p></div></section>; }
+import CarzaroWorkspace from "@/components/carzaro-workspace";
+export default function Page(){return <CarzaroWorkspace/>;}

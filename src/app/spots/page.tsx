@@ -1,1 +1,2 @@
-export default function SpotsPage() { return <section><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">Your collection</p><h1 className="mt-3 text-4xl font-black">Spot Library</h1><p className="mt-4 max-w-xl text-sm leading-6 text-zinc-400">Keep the vehicles you have spotted or scanned together in one personal library.</p><div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.025] p-8"><p className="font-semibold">Your library is empty.</p><p className="mt-2 text-sm text-zinc-500">Vehicles you save will show up here.</p></div></section>; }
+import CarzaroWorkspace from "@/components/carzaro-workspace";
+export default function Page(){return <CarzaroWorkspace/>;}

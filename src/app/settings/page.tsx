@@ -44,6 +44,7 @@ export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
   const [saved, setSaved] = useState("");
   const [email, setEmail] = useState("");
+  const [currentEmail, setCurrentEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [accountMessage, setAccountMessage] = useState("");
@@ -58,6 +59,7 @@ export default function SettingsPage() {
     if (supabase) supabase.auth.getUser().then(({ data }) => {
       setSignedIn(!!data.user);
       setEmail(data.user?.email ?? "");
+      setCurrentEmail(data.user?.email ?? "");
     });
     setLoaded(true);
   }, []);

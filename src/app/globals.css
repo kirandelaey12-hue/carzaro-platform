@@ -177,3 +177,10 @@ html[data-carzaro-compact="on"] .carzaro-main { padding-top:22px; padding-bottom
 .carzaro-main article,.carzaro-main section { background-color:var(--carzaro-panel); }
 .carzaro-main input:focus,.carzaro-main textarea:focus,.carzaro-main select:focus { border-color:var(--carzaro-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--carzaro-accent) 12%,transparent); }
 html[data-carzaro-compact="on"] .carzaro-main .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top:1.25rem; }
+
+
+/* User-selected accent replaces the default blue across the interface. */
+.text-blue-400,.text-blue-300 { color:var(--carzaro-accent)!important; }
+.bg-blue-600,.bg-blue-500 { background-color:var(--carzaro-accent)!important; }
+.border-blue-500,.border-blue-400 { border-color:color-mix(in srgb,var(--carzaro-accent) 65%,transparent)!important; }
+.ring-blue-500 { --tw-ring-color:var(--carzaro-accent)!important; }
